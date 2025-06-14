@@ -1,0 +1,2 @@
+domain = "misskey.io"
+token = ""

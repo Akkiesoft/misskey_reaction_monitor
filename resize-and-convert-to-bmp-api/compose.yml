@@ -1,0 +1,7 @@
+services:
+  resize-and-convert-to-bmp-api.py:
+    build: .
+    init: true
+    restart: always
+    ports:
+      - '0.0.0.0:3039:8000'
