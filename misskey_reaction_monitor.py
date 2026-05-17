@@ -134,19 +134,19 @@ def show_reaction(data):
 
     # リアクション。:がないやつはUnicodeなので除外して終了した後、:を取り除く
     reaction = data['body']['body']['reaction']
+    emoji_url = ""
     if not ":" in reaction:
-        # Unicode not implemented
-        label_reaction.text = "(Reaction was Unicode)"
-        label_status.text = ""
-        return
-    reaction = reaction.replace(':', '')
-
-    # リアクションした人がサーバー内かサーバー外化でやり方が違う
-    if host != domain:
-        emojis = data['body']['body']['note']['reactionEmojis']
-        emoji_url = emojis[reaction]
+        unicode_emoji = f"{ord(reaction):X}".lower()
+        emoji_url = f"https://raw.githubusercontent.com/jdecked/twemoji/refs/heads/main/assets/72x72/{unicode_emoji}.png"
+        reaction = ""
     else:
-        emoji_url = get_emoji_url(reaction)
+        reaction = reaction.replace(':', '')
+        # リアクションした人がサーバー内かサーバー外かでやり方が違う
+        if host != domain:
+            emojis = data['body']['body']['note']['reactionEmojis']
+            emoji_url = emojis[reaction]
+        else:
+            emoji_url = get_emoji_url(reaction)
 
     # for Debug
     print("""---
