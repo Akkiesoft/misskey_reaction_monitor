@@ -122,6 +122,7 @@ def show_reaction(data):
     global splash
 
     label_status.text = "Reaction received! Downloading images..."
+    label_reaction.text = ""
     # いろいろな情報を引っ張ってくる
     host = data['body']['body']['user']['host'] if data['body']['body']['user']['host'] else domain
     user = "%s@%s" % (data['body']['body']['user']['username'], host)
@@ -142,7 +143,6 @@ def show_reaction(data):
     if not ":" in reaction:
         unicode_emoji = f"{ord(reaction):X}".lower()
         emoji_url = f"https://raw.githubusercontent.com/jdecked/twemoji/refs/heads/main/assets/72x72/{unicode_emoji}.png"
-        reaction = ""
     else:
         reaction = reaction.replace(':', '')
         # リアクションした人がサーバー内かサーバー外かでやり方が違う
