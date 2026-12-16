@@ -22,7 +22,6 @@ Raspberry Pi Pico 2WとCircuitPythonを使って、MisskeyにWebSocket接続を�
     * adafruit_framebuf (PicoDVIを使う場合)
     * adafruit_requests
     * adafruit_st7789 (ST7789を使う場合)
-    * adafruit_ticks
 * WebSocketライブラリ
     * https://github.com/Neradoc/websockets-for-circuitpython
     * websockets ディレクトリを /lib に配置
