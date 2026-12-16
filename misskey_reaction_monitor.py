@@ -4,6 +4,7 @@
 
 import time
 import board
+from digitalio import DigitalInOut, Direction
 
 from displayio import release_displays, Group, TileGrid, Palette
 from adafruit_display_shapes.rect import Rect
@@ -39,7 +40,17 @@ height = 240
 if width == 320:
     rotation = 90
     rowstart = 0
+    # Diaplay pack:
     backlight = board.GP20
+    leds = (board.GP26, board.GP27, board.GP28, )
+    # Mini Display HAT:
+    #   backlight = board.GP13
+    #   leds = (board.GP2, board.GP9, board.GP8, )
+    # Turn off LED on the board
+    for l in leds:
+        led = DigitalInOut(l)
+        led.direction = Direction.OUTPUT
+        led.value = 1
 else:
     rotation = 180
     rowstart = 80
