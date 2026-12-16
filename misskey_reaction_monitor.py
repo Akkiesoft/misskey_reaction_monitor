@@ -5,8 +5,9 @@
 import time
 import board
 from digitalio import DigitalInOut, Direction
+import supervisor
 
-from displayio import release_displays, Group, TileGrid, Palette
+from displayio import Group, TileGrid, Palette
 from adafruit_display_shapes.rect import Rect
 from adafruit_display_text import label
 from terminalio import FONT
@@ -73,10 +74,12 @@ headers = {
 }
 
 # Setup Display
-release_displays()
+if supervisor.runtime.display:
+    supervisor.runtime.display.deinit()
 splash = Group()
 display = Display_ST7789(splash, width=width, height=height, rowstart=rowstart, rotation=rotation, backlight=backlight)
 #dvi = Display_DVI(splash)
+supervisor.runtime.display = display.display
 
 # Drawings
 splash.append(Rect(0, 0, 320, 240, fill=0xAAAAAA))
