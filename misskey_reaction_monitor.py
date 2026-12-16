@@ -56,6 +56,11 @@ message = json.dumps({
         'id': 'foobar'
     }
 })
+# requests用のヘッダー。Connection closeしないとつぎのhttpsリクエストができないというやつ
+headers = {
+    "Connection": "close",
+    "User-Agent": "MisskeyReactionMonitor/0.3"
+}
 
 # Setup Display
 release_displays()
@@ -82,13 +87,13 @@ requests = Session(network.pool, network.ssl_context)
 
 # 画像コンバーターAPIから画像を取得する
 def get_image(url, width = 320, height = 64):
-    with requests.post(converter_url, json={"url": url, "width": width, "height": height}) as response:
+    with requests.post(converter_url, json={"url": url, "width": width, "height": height}, headers=headers) as response:
         data = BytesIO(response.content)
     return adafruit_imageload.load(data)
 
 # Misskeyサーバーのアイコンを取得する
 def get_server_icon():
-    with requests.post("https://%s/api/meta" % domain, json={"detail": False}) as response:
+    with requests.post("https://%s/api/meta" % domain, json={"detail": False}, headers=headers) as response:
         meta = response.json()
     return get_image(meta['iconUrl'], width=48, height=48)
 
