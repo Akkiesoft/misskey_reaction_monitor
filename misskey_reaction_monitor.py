@@ -6,6 +6,7 @@ import time
 import board
 from digitalio import DigitalInOut, Direction
 import supervisor
+import gc
 
 from displayio import Group, TileGrid, Palette
 from adafruit_display_shapes.rect import Rect
@@ -100,8 +101,25 @@ requests = Session(network.pool, network.ssl_context)
 
 # 画像コンバーターAPIから画像を取得する
 def get_image(url, width = 320, height = 64):
-    with requests.post(converter_url, json={"url": url, "width": width, "height": height}, headers=headers) as response:
-        data = BytesIO(response.content)
+    for attempt in range(3):
+        try:
+            with requests.post(converter_url, json={"url": url, "width": width, "height": height}, headers=headers) as response:
+                status_code = response.status_code
+                if status_code >= 500:
+                    raise OSError("Image converter returned HTTP %d" % status_code)
+                if status_code != 200:
+                    raise RuntimeError("Image converter returned HTTP %d" % status_code)
+                image_data = response.content
+            break
+        except OSError as e:
+            if attempt == 2:
+                raise
+            print("Image request failed (attempt %d/3): %s" % (attempt + 1, e))
+            time.sleep(attempt + 1)
+    del response
+    data = BytesIO(image_data)
+    del image_data
+    gc.collect()
     return adafruit_imageload.load(data)
 
 # Misskeyサーバーのアイコンを取得する
@@ -155,7 +173,7 @@ def show_reaction(data):
     reaction = data['body']['body']['reaction']
     emoji_url = ""
     if not ":" in reaction:
-        unicode_emoji = f"{ord(reaction):X}".lower()
+        unicode_emoji = "-".join("%x" % ord(char) for char in reaction.replace("\ufe0f", ""))
         emoji_url = f"https://raw.githubusercontent.com/jdecked/twemoji/refs/heads/main/assets/72x72/{unicode_emoji}.png"
     else:
         reaction = reaction.replace(':', '')
