@@ -4,7 +4,6 @@
 
 import time
 import board
-import adafruit_ticks
 
 from displayio import release_displays, Group, TileGrid, Palette
 from adafruit_display_shapes.rect import Rect
